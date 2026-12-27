@@ -1,0 +1,165 @@
+{
+  "load_status": {
+    "rc": 0,
+    "stderr": ""
+  },
+  "mysql_version": "8.0.44",
+  "T01_seed_counts": {
+    "table": "+---------------------+-----------+\n| table_name          | row_count |\n+---------------------+-----------+\n| branches            |         3 |\n| employees           |         8 |\n| customers           |         8 |\n| vehicle_categories  |         5 |\n| vehicles            |        10 |\n| rentals             |        11 |\n| rental_items        |        13 |\n| maintenance_records |         3 |\n+---------------------+-----------+\n",
+    "counts": {
+      "branches": 3,
+      "employees": 8,
+      "customers": 8,
+      "vehicle_categories": 5,
+      "vehicles": 10,
+      "rentals": 11,
+      "rental_items": 13,
+      "maintenance_records": 3
+    },
+    "total": 61
+  },
+  "T02_referential_audit": {
+    "table": "+----------------------+\n| orphan_relationships |\n+----------------------+\n|                    0 |\n+----------------------+\n",
+    "orphans": 0
+  },
+  "T03_overlap_audit": {
+    "table": "+------------------------------------+\n| overlapping_active_vehicle_rentals |\n+------------------------------------+\n|                                  0 |\n+------------------------------------+\n",
+    "overlaps": 0
+  },
+  "T04_monthly_procedure": {
+    "table": "+--------------+-----------------+-----------------+---------+--------------+-------------------+\n| plate_number | vehicle_name    | branch_name     | rentals | booked_hours | estimated_revenue |\n+--------------+-----------------+-----------------+---------+--------------+-------------------+\n| CA-9SUV301   | Toyota RAV4     | Airport Express |       2 |       120.00 |            480.00 |\n| CA-EV401     | Tesla Model 3   | Downtown Hub    |       2 |       120.00 |            575.00 |\n| CA-8PQR201   | Toyota Camry    | Downtown Hub    |       2 |        84.00 |            245.00 |\n| CA-EV402     | Hyundai Ioniq 5 | Pasadena Branch |       2 |        84.00 |            378.00 |\n| CA-7KLM102   | Honda Civic     | Airport Express |       1 |        72.00 |            156.00 |\n| CA-7KLM101   | Toyota Corolla  | Downtown Hub    |       1 |        48.00 |             98.00 |\n| CA-9SUV302   | Ford Explorer   | Airport Express |       1 |        48.00 |            210.00 |\n+--------------+-----------------+-----------------+---------+--------------+-------------------+\n",
+    "rows": [
+      [
+        "CA-9SUV301",
+        "Toyota RAV4",
+        "Airport Express",
+        "2",
+        "120.00",
+        "480.00"
+      ],
+      [
+        "CA-EV401",
+        "Tesla Model 3",
+        "Downtown Hub",
+        "2",
+        "120.00",
+        "575.00"
+      ],
+      [
+        "CA-8PQR201",
+        "Toyota Camry",
+        "Downtown Hub",
+        "2",
+        "84.00",
+        "245.00"
+      ],
+      [
+        "CA-EV402",
+        "Hyundai Ioniq 5",
+        "Pasadena Branch",
+        "2",
+        "84.00",
+        "378.00"
+      ],
+      [
+        "CA-7KLM102",
+        "Honda Civic",
+        "Airport Express",
+        "1",
+        "72.00",
+        "156.00"
+      ],
+      [
+        "CA-7KLM101",
+        "Toyota Corolla",
+        "Downtown Hub",
+        "1",
+        "48.00",
+        "98.00"
+      ],
+      [
+        "CA-9SUV302",
+        "Ford Explorer",
+        "Airport Express",
+        "1",
+        "48.00",
+        "210.00"
+      ]
+    ]
+  },
+  "T05_conflict_insert": {
+    "rc": 1,
+    "passed": true,
+    "error": "ERROR 1644 (45000) at line 1: Overlapping active rental detected for this vehicle."
+  },
+  "T06_conflict_update": {
+    "rc": 1,
+    "passed": true,
+    "error": "ERROR 1644 (45000) at line 1: Overlapping active rental detected on item update."
+  },
+  "T07_boundary_touch": {
+    "rc": 0,
+    "passed": true,
+    "error": ""
+  },
+  "T08_invalid_fk": {
+    "rc": 1,
+    "passed": true,
+    "error": "ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key constraint fails (`car_agency_management`.`rentals`, CONSTRAINT `fk_rental_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`) ON DELETE RESTRICT ON UPDATE CASCADE)"
+  },
+  "T09_check_constraints": {
+    "reversed_interval_passed": true,
+    "negative_cost_passed": true,
+    "resolved_without_closed_passed": true,
+    "errors": [
+      "ERROR 3819 (HY000) at line 1: Check constraint 'chk_rental_interval' is violated.",
+      "ERROR 3819 (HY000) at line 1: Check constraint 'chk_maint_cost' is violated.",
+      "ERROR 3819 (HY000) at line 1: Check constraint 'chk_maint_closed' is violated."
+    ]
+  },
+  "T10_tx_rollback": {
+    "rc": 1,
+    "before": 11,
+    "after": 11,
+    "passed": true,
+    "error": "ERROR 1644 (45000) at line 1: Vehicle in maintenance or retired cannot be booked."
+  },
+  "T11_reschedule_clash": {
+    "rc": 1,
+    "passed": true,
+    "error": "ERROR 1644 (45000) at line 1: Rescheduling or reactivation causes an overlapping rental."
+  },
+  "extra_domain_checks": {
+    "inactive_customer_rejected": true,
+    "retired_vehicle_rejected": true,
+    "errors": [
+      "ERROR 1644 (45000) at line 1: Inactive customer cannot hold an active rental.",
+      "ERROR 1644 (45000) at line 1: Vehicle in maintenance or retired cannot be booked."
+    ]
+  },
+  "T12_concurrency": {
+    "workers": [
+      {
+        "worker": 2,
+        "rc": 0,
+        "error": ""
+      },
+      {
+        "worker": 1,
+        "rc": 1,
+        "error": "ERROR 1644 (45000) at line 1: Overlapping active rental detected for this vehicle."
+      }
+    ],
+    "successes": 1,
+    "passed": true
+  },
+  "EXPLAIN_small": "+----+-------------+--------------+------------+------+---------------------------------+-------------------------+---------+-------+------+----------+-------------+\n| id | select_type | table        | partitions | type | possible_keys                   | key                     | key_len | ref   | rows | filtered | Extra       |\n+----+-------------+--------------+------------+------+---------------------------------+-------------------------+---------+-------+------+----------+-------------+\n|  1 | SIMPLE      | rental_items | NULL       | ref  | PRIMARY,idx_rental_item_vehicle | idx_rental_item_vehicle | 4       | const |    2 |   100.00 | Using index |\n+----+-------------+--------------+------------+------+---------------------------------+-------------------------+---------+-------+------+----------+-------------+\n",
+  "benchmark_10k": {
+    "with_index": "+----------------------------------------------------------------------------------------------------------------------------------------------------------+\n| EXPLAIN                                                                                                                                                  |\n+----------------------------------------------------------------------------------------------------------------------------------------------------------+\n| -> Covering index lookup on bench_rental_items using idx_bench_vehicle (vehicle_id=42)  (cost=5.27 rows=50) (actual time=0.018..0.0219 rows=50 loops=1)\n |\n+----------------------------------------------------------------------------------------------------------------------------------------------------------+\n",
+    "without_index": "+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| EXPLAIN                                                                                                                                                                                                                                            |\n+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n| -> Filter: (bench_rental_items.vehicle_id = 42)  (cost=1006 rows=50) (actual time=0.12..1.71 rows=50 loops=1)\n    -> Covering index scan on bench_rental_items using PRIMARY  (cost=1006 rows=10000) (actual time=0.112..1.37 rows=10000 loops=1)\n |\n+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n"
+  },
+  "sample_queries": {
+    "fleet_inventory": "+-----------------+--------------+-------------------+---------------+------------+-------------+\n| branch_name     | plate_number | vehicle           | category_name | daily_rate | status      |\n+-----------------+--------------+-------------------+---------------+------------+-------------+\n| Airport Express | CA-9SUV302   | Ford Explorer     | SUV           |     105.00 | AVAILABLE   |\n| Airport Express | CA-9SUV301   | Toyota RAV4       | SUV           |      96.00 | AVAILABLE   |\n| Airport Express | CA-7KLM102   | Honda Civic       | Compact       |      52.00 | AVAILABLE   |\n| Downtown Hub    | CA-VAN501    | Mercedes Sprinter | Van           |     130.00 | MAINTENANCE |\n| Downtown Hub    | CA-EV401     | Tesla Model 3     | Electric      |     115.00 | AVAILABLE   |\n| Downtown Hub    | CA-8PQR201   | Toyota Camry      | Sedan         |      70.00 | AVAILABLE   |\n| Downtown Hub    | CA-7KLM101   | Toyota Corolla    | Compact       |      49.00 | AVAILABLE   |\n| Pasadena Branch | CA-EV402     | Hyundai Ioniq 5   | Electric      |     108.00 | AVAILABLE   |\n| Pasadena Branch | CA-9SUV303   | Subaru Outback    | SUV           |      88.00 | RETIRED     |\n| Pasadena Branch | CA-8PQR202   | Honda Accord      | Sedan         |      68.00 | AVAILABLE   |\n+-----------------+--------------+-------------------+---------------+------------+-------------+\n",
+    "customer_activity": "+----------------+--------------+---------------+------------------+\n| full_name      | loyalty_tier | total_rentals | vehicle_bookings |\n+----------------+--------------+---------------+------------------+\n| David Thompson | SILVER       |             2 |                3 |\n| Omar Hassan    | GOLD         |             2 |                3 |\n| Rachel Kim     | GOLD         |             3 |                3 |\n| Maya Rivera    | STANDARD     |             2 |                2 |\n| Chloe Martin   | STANDARD     |             1 |                1 |\n| Emily Foster   | SILVER       |             1 |                1 |\n| Ethan Reed     | STANDARD     |             0 |                0 |\n| Lucas Nguyen   | STANDARD     |             0 |                0 |\n+----------------+--------------+---------------+------------------+\n"
+  }
+}
